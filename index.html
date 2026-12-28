@@ -1,0 +1,307 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Burada Sizi Bekliyorum • Kart hikâyesi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d141b;color:#eee7d9;font-family:system-ui,sans-serif;background-image:radial-gradient(ellipse at top,#202e37,transparent 70%);min-height:100vh}
+main{max-width:820px;margin:auto;padding:18px 22px 30px}nav,header,.hud,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}nav{margin:0 0 14px}strong,.label,button small,.hud,.tag,.small{font:700 13px ui-monospace,Consolas,monospace;letter-spacing:.05em}strong{color:#efb269}button{background:none;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0}button:hover,button:focus-visible{color:#ffd092;outline-color:#f7ba70}button:disabled{opacity:.3;cursor:default}nav button{color:#b5c1c8;font-size:13px;padding:6px 3px}#back{margin-left:auto}
+canvas{width:100%;display:block;image-rendering:pixelated;background:#17262d}.hud{padding:12px 14px 11px;background:#1d2d34;color:#a4d4bd}.bar{gap:4px}.bar i{flex:1;height:4px;background:#354450}.bar .on{background:#eba964}.tag{color:#efb269}article{margin:21px 3px 14px}.label{font-size:12px;color:#94b8b5;text-transform:uppercase}h1{font:700 clamp(27px,4vw,36px)/1.13 Georgia,serif;margin:7px 0 15px;color:#fff3d7}p{font:18px/1.49 Georgia,serif;margin:0 0 .67em}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin:20px 0 16px}.cards button{border:1px solid #557277;border-bottom:4px solid #50696b;padding:16px;text-align:left;font-weight:600;background:#203137;line-height:1.4;display:flex;flex-direction:column;gap:8px}.cards button:nth-child(2){background:#30282a;border-color:#80594a}.cards button:hover,.cards button:focus-visible{background:#383731;border-color:#f7b267}.cards button:only-child{grid-column:1/-1;align-items:center;background:#e8ad69;color:#171b1c;border-color:#9c5e35}.cards small{color:#edb879;font-size:12px}.result{color:#abdbb4;margin:10px 0;font:600 14px/1.5 system-ui}.small{font-weight:400;line-height:1.7;color:#a1b5bc;letter-spacing:0}details{border-top:1px solid #314047;padding:12px 0;font-size:14px}summary{cursor:pointer;color:#afc6c7;margin-bottom:10px}#log button{display:block;text-align:left;font-size:14px;line-height:1.5;padding:6px 0}#log button:hover{text-decoration:underline}
+@media(max-width:570px){main{padding:10px 13px 20px}.hud{font-size:11px;padding:10px 8px}nav{margin-bottom:8px}strong{font-size:11px;letter-spacing:.01em}p{font-size:17px;line-height:1.43}.cards{gap:9px;grid-template-columns:1fr;margin-top:15px}.cards button{gap:12px;flex-direction:row;align-items:center;padding:13px 10px;font-size:15px}.cards button:only-child{justify-content:center}.cards small{white-space:nowrap;font-size:11px}.label{font-size:11px;line-height:1.5}article{margin:15px 2px 8px}nav button{font-size:12px}}
+</style>
+<main><nav><strong>BURADA SİZİ BEKLİYORUM</strong><button id="back">← Geri</button><button id="reset">Baştan</button></nav>
+<canvas id="art" width="360" height="104" aria-label="Piksel çizimli sahne"></canvas>
+<div class="hud"><span class="tag" id="no"></span><span id="team"></span><span id="ammo"></span></div><div class="bar" id="steps"></div>
+<article aria-live="polite"><div class="label" id="place"></div><h1 id="ttl"></h1><section id="body"></section><div class="result" id="out"></div></article>
+<div class="cards" id="options"></div>
+<details id="bag"><summary>Ekip ve eşyalar</summary><div class="small" id="items"></div></details><details><summary>Karar geçmişi</summary><div id="log"></div></details></main>
+<script>
+const stages=[
+{
+title:"Dikiz aynası",where:"Kuzey yolu, 12. kilometre",when:"1. gün · Akşam",
+scene:`Radyoda zombi salgınının şehre ulaştığını duyunca John Hale’in ilk işi ön kapıyı kilitlemek olur. Anahtarı her zamanki gibi paspasın altına bırakır. İki adım sonra dönüp geri alır. Yıllardır bekârdır. Kimin için bırakıyor bu anahtarı?
+Orta yaşlı eski şerif kamyonetine biner. Aynayı ayarlarken kırlaşmış sakalındaki sabun köpüğünü siler. Başında şerif şapkası, belinde altı mermi dolu beylik tabancası, koltuğun yanında kasaturası. Spiker, ısırılanların ateşi yükseldikten sonra ne olduğunu anlatırken yayın kesilir.
+Dağ yolunda, gözetleme kulesini gösteren tabelanın dibinde bir kadın iki kolunu sallayarak yola çıkar.
+“Dur! Arkanda!”`,
+cards:[
+["Durma, yoluna devam et",`John aynaya bakar. Virajı dönen ilk zombinin arkasından on kadar zombi daha çıkmıştır. Gaza basar. Kadın bariyeri aşıp kule patikasına koşar. Aynada en son kırmızı montu görünür.
+Zirveye vardığında kampını kurar. Radyoda sabaha kadar aynı üç nota çalar. John arada bir uyanıp dağ yoluna bakar. İlk geceyi yalnız geçirir.`],
+["Dur, kadına yardım et",`John camı indirir. “Ne oldu? Bir yerin mi acıyor?”
+“Senin peşindeler! Bağırdım, duymadın. Tek başımayım. Şunlardan birini bile üzerimden atamam.”
+John kilidi açar. Kadın biner binmez kapıyı iki kez tıklatır. “Tamam, çık.” Sonra gülümser. “Kusura bakma. On bir yıldır okul servisi kullanıyorum. Çocuklar binince böyle yaparız. Ben Mara.”
+Zirvede birlikte kamp kurarlar. Radyoda üç nota durmadan tekrarlanır. İlk geceyi nöbetleşe uyuyarak geçirirler.`]],
+note:"Mara yalnızca ikinci kartta ekibe katılır. İlk kartta kuleye giden patikaya sapar. John onun kuleye ulaşıp ulaşmadığını henüz bilmez.",
+art:"Dikiz aynasında virajı dönen ölüler, yol kenarında kırmızı montlu bir kadın. Kule ışığı iki kez yanıp söner."
+},
+{
+title:"Burada sizi bekliyorum",where:"Zirve kampı ve batı kavşağı",when:"2. gün · Gün doğumu",
+scene:`Üç notanın ardından bir sandalye gıcırdar. Sonra bir adam konuşur.
+“Ben Şerif John Hale. Değirmen Lisesinin bahçesine gelin. Burada sizi bekliyorum.”
+John son kelimeden hemen önce duyulan o küçücük öksürüğü hatırlar. Altı yıl önce, sel tatbikatı için belediyenin bodrumunda kaydettikleri kaset. O gün de boğazına kahve kaçmıştır.
+Aşağıda okulun hoparlörlerinden aynı cümle yükselir. Bahçe kapısına biriken ölüler ses kesildikçe dağılır, üç notayı duyunca geri döner.
+John kamyonetiyle belediyeye doğru iner. Kavşakta devrilmiş bir yol bakım aracı görür. Kasasında zaman ayarlı, akülü bir siren vardır. Batıdan iki otomobil yaklaşır. Arabaları durdurursa sireni sökecek vakti kalmayacaktır.`,
+cards:[
+["Otomobilleri durdur",`John kamyoneti enlemesine çeker. İki arabadan dört kişi iner. John onlara, dağın batı yamacındaki eski taş ocağının yolunu çizer. Ocağın araçlara açık tek bir girişi vardır. Kapısını çelik bir sürgü tutar.
+Son araba uzaklaşırken devrilmiş aracın etrafını ölüler sarar. Siren orada kalır.`],
+["Sireni söküp al",`John kasaturasıyla sireni tutan kayışları keser. İki otomobil yanından geçerken arka camlardan birinde küçük bir el belirir. John istemeden el sallar.
+İki araba da okul sapağına girer. John sirenin kurma düğmesini yoklar. Yayı sağlamdır.`]],
+note:"Dört yolcu ilk kartta taş ocağında bekler. İkinci kartta okul mutfağına sığınırlar. Siren alınmışsa 5. sahnede kamyoneti kurtarabilir.",
+art:"Sisli vadinin dibinde okul, çatısında iki hoparlör. Radyonun turuncu ibresi üç notayla birlikte kıpırdar."
+},
+{
+title:"Anahtar halkası",where:"Belediyenin arka avlusu",when:"2. gün · Sabah",
+scene:`Bir adam zincirle bağlı demir kapıyı omzuyla kapalı tutmaya çalışır. Öte yandaki zombi her yüklendiğinde kapı bir karış açılır, adamın elindeki anahtar kilidi ıskalar.
+“Ben, çekil oradan!” diye seslenir John.
+Yirmi yıldır belediyenin kaloriferini yakan Ben başını çevirir. “Sen aşağıda anons yapmıyor muydun?”
+İkinci bir zombi sokağın başında belirir. Ben’in arkasında, içeriden sürgülenebilen küçük bir kömürlük vardır. John’un hemen yanında da bodrumun açık penceresi.`,
+cards:[
+["Ateş et, Ben’i yanına al",`John parmaklıkların arasından tek el ateş eder. Zombi düşer. Ben kilidi açar, ikisi avluya dalıp zinciri takar. İkinci zombi kapıya yüklenirken sokaktan başkaları da silah sesine dönmeye başlar.
+Ben, ucunda sarı bir düdük sallanan anahtarlığını cebine sokar. “Beni bir daha koşarken görürsen arkamdan bir şey geliyor demektir.”`],
+["Ben’i kömürlüğe yönlendir",`“İçeri gir, sürgüyü çek! Seni almaya geleceğim.”
+Ben kömürlüğe sığınır. John pencerenin telini kasaturasıyla kesip bodruma iner. Arkasından önce sürgünün sesini, sonra duvarın içindeki kalorifer borusuna vurulan üç tok darbeyi duyar.
+Aynı boruya üç kez vurup karşılık verir.`]],
+note:"İlk kartta Ben ekibe girer ve bir mermi harcanır. Silah sesi arka avluyu doldurur. İkinci kartta Ben, 7. sahneye kadar kömürlükte kalır.",
+art:"Zincir aralığında solgun bir el. Sallanan anahtarlığın ucunda sarı bir düdük."
+},
+{
+title:"Bir tur daha",where:"Belediye, anons odası",when:"2. gün · Sabah",
+scene:`Kasetçaların başında John’un eski yardımcısı Ruth oturur. Bir eliyle kulaklığı bastırmış, diğeriyle karşı penceredeki birine işaret vermektedir. Aşağıda, sağlık ocağının önünden geçen zombiler okul bahçesine yönelir. Arkalarından iki sedye çıkar.
+“Altı kişiyi böyle çıkardım,” der Ruth. “Bir hasta, bir hemşire kaldı.”
+“Bu ses radyoya da gidiyor, Ruth.”
+“Biliyorum.” Ruth gözünü pencereden ayırmaz. “Az önce frekansı kontrol ettim.”
+Panelde tek yayın tuşu vardır. Mikrofonu açmak hem radyoda hem bahçede kaseti kesecektir. Virajın yukarısında, kasasında mavi bir bisiklet taşıyan bir pikap okul yoluna sapmak üzeredir.`,
+cards:[
+["Mikrofonu aç, insanları uyar",`“Ben John Hale. Okulun önünden uzak durun. Az önce duyduğunuz kayıt eski. Lütfen… orada kimse sizi beklemiyor.”
+Pikap virajdan geri döner. Bahçedeki kalabalığın bir kısmı sessizlikte sedyenin bozuk tekerini duyar. Hemşire hastayı eczaneye sokup kepengi indirir.
+İki ambulans kalan altı hastayı batıdaki taş ocağına götürür. Ruth el telsizini kemerine takıp John’a katılır. “O tekeri dün değiştirecektim.”`],
+["Son kez çalmasına izin ver",`Bozuk bir tekerin tıkırtısı anonsun altında kaybolur. Son sedye ambulansa yüklenir. İki ambulans batıdaki taş ocağına doğru yola çıkar.
+Pikap o sırada bahçeye girer. Şoför, zombilerin arasından koşup okulun karşısındaki eczaneye sığınır. Bisiklet asfaltta kalır. Bir tekeri uzun süre döner.
+Ruth kaseti durdurur. John mikrofonu açar. “Okula gelmeyin. Tekrar ediyorum, okul güvenli değil.” “Şoförü ben gördüm,” der Ruth. “Ben de geliyorum.”`]],
+note:"Ruth her iki yolda da katılır ve yayın kapanır. İlk yolda altı hasta taş ocağına gider, hemşireyle yedinci hasta eczanede kalır. İkinci yolda eczanede yalnız pikap şoförü vardır.",
+art:"Dönen iki makara, aşınmış bir kayıt tuşu. Camdaki yansımada John’un ağzı kapalıyken kendi sesi duyulur."
+},
+{
+title:"Boş tribünler",where:"Okulun karşısı, spor sahası",when:"2. gün · Öğle",
+scene:`Yayın kesilmiştir ama okul bahçesindeki ölüler hâlâ oradadır. Mutfak camında bir kadın, buğunun üstüne parmağıyla bir sayı yazar. Sonra bezle siler. Arkasındaki küçük çocuk da aynı sayıyı yazmaya çalışır.
+[[s2|Camda 2 yazıyordu.|Camda 6 yazıyordu. John kavşakta yanından geçen arabaları tanır.]]
+Ruth, okulun iki çıkışını gösterir. Doğudaki boş spor sahasına bir ses kaynağı bırakırlarsa batı kapısı açık kalacaktır. Batıdaki kilisenin çanını ise buradan, duvarın yanına sarkan bakım ipinden çalabilirler.
+[[s2|Sahada uzun süre ses çıkarabilecek tek şey John’un kamyonetinin kornasıdır.|John’un elinde kavşaktan aldığı zaman ayarlı siren vardır.]]`,
+cards:[
+["Sürüyü doğu sahasına çek",`[[s2|John kamyoneti tribünün altına bırakır. Şapkasını direksiyonun ortasına bastırıp emniyet kemerini üzerinden geçirir. Korna çalmaya başlar. Tel örgüden atladığında ölüler çoktan kaputa tırmanmaya başlamıştır. İlk kez güneş gözlerine vurur.|John sireni kurup en üst sıradaki koltuğun altına bağlar. Tam duvarı aştığında siren öter. Ölüler boş tribünlere tırmanırken kamyonetin anahtarları hâlâ cebindedir.]]
+Batı kapısının önü boşalır. Ruth önce eczaneye, sonra okulun mutfağına koşar.`],
+["Batıdaki kilisenin çanını çal",`John kamyonetini garajın yanına çeker. Ardından ipe bütün ağırlığıyla asılır. İlk vuruşta birkaç baş, üçüncüde bütün bahçe batıya döner. İpi bırakınca avuçlarında pas rengi lifler kalır.
+Taş ocağına çıkan kısa yol ise artık yüzlerce ölünün arasından geçmektedir. Ruth eczanenin kepengine vurur, ardından okul mutfağına işaret eder.`]],
+note:"Doğu seçilirse batı yolu açılır. Siren yoksa John kamyonetiyle birlikte şapkasını da bırakır. Çan seçilirse batı yolu kapanır ve varsa siren elde kalır.",
+art:"Buğulu camdaki sayı yolculara göre değişir. Uzakta sarı bir servis otobüsü, boş sahanın çizgilerine düşen uzun gölgeler."
+},
+{
+title:"On yedi numara",where:"Değirmen Lisesi, servis garajı",when:"2. gün · Öğleden sonra",
+scene:`[[s4|Hemşireyle John sedyeyi sarı servisin arka kapısından içeri alır. Bozuk teker her dönüşte bir kez takılır.|Pikap şoförü otobüse binerken bisikletin iki yanında hâlâ küçük destek tekerleri olduğunu anlatır. “Kızım sök diye tutturmuştu. Alt tarafı iki vida.”]]
+[[s1|Garajda tek servis kalmıştır. Duvarda 17 yazan kanca boştur. Ruth torpidoyu karıştırırken John eski bir alışkanlıkla güneşliği indirir. Yedek anahtar dizine düşer.|Mara doğruca on yedi numaraya yürür. “Benimki.” Güneşliği indirince yedek anahtar avucuna düşer. Direksiyonun üstündeki çocuk çıkartmalarını tek tek düzeltir.]]
+Mutfaktaki kadın aşçı June’dur. Torunu Kit’in elinde kocaman bir kepçe vardır. June, “Kız kardeşim taş ocağında sağlıkçılara yardım ediyor. Oraya kadar hep beraberiz. Sonra ne olacak?” diye sorar.
+[[s2|John servisin kapısını açık tutar. İki çocuk koltuğunu birleştirip Kit’e yatak yapar.|Kavşakta geçen dört yolcu da mutfaktan çıkar. Sabah camdan el sallayan çocuk John’u tanıyıp yine elini kaldırır. Bu kez John da elini kaldırıp bekler. Çocuk avucuna vurup servise biner.]]`,
+cards:[
+["June ve Kit’e ekipte yer aç",`“Gideceğimiz yeri ben de bilmiyorum,” der John. “Ama yarın sabah yola çıkarsak sizi uyandırırım.”
+Kit kepçeyi uzatır. “O zaman bunu sen taşı. Ben çok taşıdım.”
+John kepçeyi kemerine takar. Ruth bir anlığına yüzünü cama çevirir. Omuzları gülmekten oynar.`],
+["Onları June’un kardeşine götür",`“Sizi kardeşine teslim ederim. Ondan sonrası için söz veremem.”
+June başını sallar. Kit’in kepçesini alıp sapıyla camda iki çizgi çizer. “Taş ocağına varınca şu iki bacayı ara. Teyzenle küçükken hangisi önce tütecek diye bahse girerdik.”
+Kit yol boyunca camın buğusunu koluyla siler.`]],
+note:"June ve Kit birlikte katılır ya da birlikte yolcu kalır. Eczanedekiler ve varsa iki otomobilin dört yolcusu da servise biner. Tahliye edilenler ekip sınırına dâhil değildir.",
+art:"Güneşlikten düşen pirinç anahtar, direksiyonda yarısı soyulmuş yıldız çıkartmaları. Kit’in ayakları koltuktan sarkar."
+},
+{
+title:"Üç vuruş",where:"Belediyenin yan sokağı",when:"2. gün · İkindi",
+scene:`[[s1|John servisin direksiyonuna geçer.|Mara servisin direksiyonuna geçer. Kapıya iki kez vurur.]] [[truck|Ruth kamyonetle servisi takip eder.|Ruth ön koltuğa yerleşir.]] Garajdan çıkar çıkmaz Ruth’un telsizinden üç kısa tıkırtı gelir. Sonra aynı ses bir daha. Kavşakta dururlar. Ruth frekansı sabitler. “Dağdaki yangın gözetleme hattı. El telsiziyle buradan cevap veremem. Belediyenin kömürlüğünde araç tipi bir telsiz vardı.”
+[[s3|Ben cebinden anahtarlarını çıkarır. “Hâlâ orada. Yedek aküsünü de geçen hafta taktım.” Sabahki silah sesine gelen ölüler avluda kapıya yaslanmıştır.|John aracın camını indirir. Bu kez aynı üç vuruşu kömürlüğün borusundan da duyar. “Birine söz verdim,” der.]]
+Ana yol birkaç dakikalığına boş. Kömürlüğün yan kapısına avlunun önünden ulaşabilirler. Geri çıkarken yolun hâlâ açık olacağının garantisi yok.`,
+cards:[
+["Kömürlüğe geri dön",`[[s3|Ben arka sürgüyü açarken John avlunun öbür ucundaki teneke tabelaya ateş eder. Ölüler metalin çınladığı tarafa döner. Ben telsizle aküyü alıp servise yetişir.|John boruya üç kez vurur. Sürgü açılır. Ben bir kolunda telsiz, diğerinde aküyle dışarı çıkar. “Geleceğim dedin ya,” der. “Şunları sökeyim dedim beklerken.”]]
+Yola çıktıklarında ilk ölüler çoktan servis yoluna inmiştir. Ruth akünün kablolarını bağlar. Parazitin altında bir ses, on iki sayısını tekrarlamaktadır.`],
+["Yol açıkken devam et",`[[s3|Ben anahtarlarını avucunda sıkar. “İnşallah o tıkırtı antene vuran bir daldır,” der. John yol kenarındaki ağaçlara bakar. Yapraklar bile kıpırdamıyordur.|Servis hızlanır. Kömürlüğün önünden geçerken borudan üç vuruş daha gelir. Bu kez karşılık vermez. Ruth haritasında belediyenin üstüne bir çarpı koyar. Ben’in son bilinen yeri orasıdır.]]
+Servis, ölüler yola çıkmadan kavşağı geçer. Telsizdeki ses tek yönlü kalır.`]],
+note:"Geri dönülürse uzun menzilli telsiz alınır. Ben daha önce katılmadıysa şimdi katılır. Zaten ekipteyse John bir mermi harcar. Devam edilirse telsiz alınamaz ve yol açık kalır.",
+art:"Telsizde üç yeşil çizgi. Kömürlüğün paslı borusunda üç küçük toz halkası. İki ses birbirine karışır."
+},
+{
+title:"Son viraj",where:"Taş ocağına çıkan servis yolu",when:"2. gün · Gün batımı",
+scene:`[[s5|Batı kapısından çıkan kısa yol onları eski kantara getirir. Saha yönünden hâlâ boğuk bir uğultu gelmektedir.|Çan kulesinin dibi ölülerle kaynar. Servis kuzeydeki eski kereste yolunu dolanır. Kantara vardıklarında farları yakmak zorunda kalırlar.]]
+[[s7|Kömürlükte kaybettikleri dakikalar yüzünden bir grup zombi önlerini keser. Kantara yarım kilometre kala John basamaktan iki el ateş eder. Ön cama yaslanan iki zombi düşer. Servis yoluna devam eder.|Kantarın önü boş. Sabahki kalabalığın ilk sırası henüz aşağıdaki toprak yoldadır.]]
+Taş ocağının sürgülü kapısı kapalıdır. İçeridekilere seslenirlerse yamaçtaki ölüler de duyacaktır. Kapının yanındaki dar kontrol kulübesine tek kişi sığar. İçeride bir şey, aralıklarla alnını cama vurmaktadır.`,
+cards:[
+["Kulübeye gir, sürgüyü aç",`John kapıyı bir karış açıp bekler. İçerideki zombi başını aralıktan uzatınca kasaturasını kullanır. Ölü yere yığılırken John’un sağ bileği demir kapıyla duvar arasına sıkışır.
+[[ben|Ben onu sol kolundan tutup çeker. Sürgüyü birlikte kaldırırlar.|Ruth yetişip kapıyı omzuyla iter. Sürgüyü kaldırırken John’un sağ eli titremektedir.]]
+Kafile sessizce içeri girer. John parmaklarını kapatmayı dener. Ancak yarıya kadar bükebilir.`],
+["Kornaya bas, kapıyı açtır",`[[s2|Sabah kavşakta durdurduğu iki arabadan birinin şoförü John’u tanır. Arkadaşını çağırır. İkisi sürgüyü kaldırır.|Ambulans şoförü sesin geldiği yöne koşar. Sürgü ağırdır. İkinci bir kişi yetişene kadar korna bir daha çalar.]]
+Kapı kapanır kapanmaz ilk yumruk sacı içeri doğru eğer. Ardından bir tane daha gelir. John kapıdaki insanların yüzlerine bakar. Burada artık kimse rahat uyuyamayacaktır.`]],
+note:"Kömürlüğe dönüldüyse girişte iki mermi daha gider. İlk kart John’un sağ bileğini zedeler. İkinci kart dış kapıda bir sürü toplar. İki sonuç da son nöbetin yerini değiştirir.",
+art:"Kantar ekranında titrek kırmızı rakamlar. Kulübe camına her vuruşta çatlağın bir piksel daha uzaması."
+},
+{
+title:"On ikinci kilometre",where:"Taş ocağı, kantar binası",when:"2. gün · Gece",
+scene:`[[s6|Kit, John’un kemerinden kepçeyi çıkarır. “Bu gece bende kalsın. Sen uyurken düşer.” June battaniyeleri tek tek dağıtır.|Kit iki bacayı görür görmez ayağa fırlar. June’un kardeşi basamaklarda ikisini birden kucaklar. John otobüsteki son boş koltuğu kontrol eder.]]
+Ruth telsizin sesini açar.
+[[s1|“On ikinci kilometredeki yangın kulesindeyim. Kırmızı montluyum. Dün bir şerif geçti buradan. Dağa çıkabildiyse ona söyleyin, arkasındakilerden kurtuldu mu merak ediyorum.” John parmaklarını alnındaki şapka izinde gezdirir.|“Ben kule bekçisi Walt. On ikinci kilometre. Patikadaki ölüler merdivene dayandı.” Mara ayağa kalkar. “Beni aldığın yer. Walt her sabah çocuklara el sallardı. Bir gün sallamadı, bütün servisi geri döndürdüm. Adamın kolu alçıdaymış.”]]
+[[s7|Ruth mikrofonu uzatır. Bu kez sesleri kuleye ulaşabilecektir.|Kuleden gelen ses berrak ama Ruth’un el telsiziyle gönderecekleri cevap tepeye kadar ulaşmaz. Kantar çatısında eski bir işaret lambası var.]]`,
+cards:[
+["Kuledekine bir işaret ver",`[[s7|John mandala basar. “Ben John, eski şerif. Sen kimsin?” [[s1|“Mara. Önce sen söyle, kurtuldun mu?” John bir an durur. “Evet. Senin sayende.”|“Walt. Yanında Mara mı var? Ona söyle, bu sefer iki kolum da sağlam.”]] Ruth orman yolunun alt ucunu tarif eder. Kuledeki kişi gün ağarana kadar yerinde kalacaktır.|John çatıda lambayı üç kez yakıp söndürür. Bekler. Yamacın ortasındaki küçücük bir pencere aynı şekilde üç kez parlar. Işık tepede sabit kalır. Ardından telsizden bir cevap gelir. “Gördüm. Sabahı burada bekliyorum.”]]
+Ruth haritaya kuleden aşağı inen patikayı çizer.`],
+["Işıkları söndür, sessiz kal",`John telsizin sesini kısar. “Ya yayını başkaları da dinliyorsa? Bu gece buraya kimseyi yönlendirmeyelim.”
+[[s1|“O kadın dün beni uyarmaya çalışıyordu,” der bir süre sonra. Ruth haritayı katlamaz. “O zaman yolunu sen çiz.”|Mara otobüsün ilk basamağına oturur. “Çocuklar o sabah çok ısrar etti,” der. “Ben olsam geçip gidecektim.”]]
+Yarım saat sonra kuleden son bir cümle gelir. “Sabah yolu deneyeceğim.” Ruth haritaya bir soru işareti koyar.`]],
+note:"Mara ilk gün geride kaldıysa kuleden konuşan odur. Ekibe katıldıysa kulede Walt vardır. İşaret verilirse kuledeki kişi bekler, sessiz kalınırsa şafakta yürümeye başlar.",
+art:"Siyah yamaçta tek sarı pencere. İlk seçimde ışıklar birbirine cevap verir. İkinci seçimde pencere kararır."
+},
+{
+title:"Buradayım",where:"Taş ocağının kuzey yamacı",when:"3. gün · Şafak",
+scene:`[[s8|John sağ elini bir bezle göğsüne bağlamıştır. Ruth tabancayı onun sağlam tarafına geçirir. Dış kapının önünde yalnızca rüzgâr vardır.|Gece boyunca sürgü iki parmak eğilmiştir. Ana kapıyı açamazlar. Ruth, ocağın arkasındaki yaya merdivenini gösterir.]]
+[[s9|Kule penceresinden sabahın ilk ışığında üç kez işaret gelir. Kuledeki kişi beklemektedir.|Patikadaki ağaçların arasında [[s1|kırmızı bir mont|açık renk bir bekçi gömleği]] bir görünüp bir kaybolur. Arkadan üç zombi yaklaşmaktadır.]]
+Ruth haritayı John’un dizine serer. “Birimiz buradan yol gösterebilir. Ya da ikimiz gidip onu alırız. Ama o zaman burada nöbeti başkası tutacak.”
+John, yıllar önce o bodrumda son cümleyi kaç kere okuduğunu hatırlar. Burada sizi bekliyorum. Bir kez bile nerede oturup bekleyeceğini düşünmemiştir.`,
+cards:[
+["Patikaya çık, karşıla",`[[s8|John sağlam eliyle korkuluğa tutunur. Ruth önden gider. Nöbeti ambulans şoförüne bırakmışlardır.|İkisi arka merdivenden çıkar. Onlar yokken kapıdaki sürgü yerinden kopar. İçeridekiler avluyu boşaltıp kantar binasına çekilir.]]
+[[s9|Ruth kule dibindeki boş bidonlara taş atar. Ölüler sese yönelir. John ilk basamakta bekler.|Ruth üç ölüyü patikanın alt kıvrımına çekip tel örgüyü aşar. John son virajı yürüyerek çıkar.]]
+[[s1|Kadın onu tanır. “Dün de bu kadar yavaşlasan yeterdi.” John söyleyecek bir şey bulamaz. Kadın bir süre bekletir, sonra elini uzatır. “Mara. Hadi, yürüyelim.”|Walt ocağın yamacında iki elini de kaldırıp sallar. Kantar binasının camından Mara da ona iki eliyle karşılık verir.]]
+[[s8|Güneş doğarken üçü de taş ocağına döner. John ilk nöbeti kendi alır.|Dönüşte avluyu ölüler kaplamıştır. Üçü arka merdivenden doğruca kantar binasına girer. Sabahı içeride, kapıya sırtlarını vererek karşılarlar.]]`],
+["Yol göster, yerinde bekle",`[[s7|“Sesimi takip etme,” der John mikrofona. “Dere yatağını bul. Suyun aktığı yönün tersine yürü. Merdivenin başında olacağım.”|Ruth çatıdaki lambayla dere yatağını tarar. John merdivene iner. Işığın bittiği yerde görünmesi için beyaz gömleğini korkuluğa bağlar.]]
+[[s9|Kuleden inen kişi dereye sapar. Bekleyiş bir saat sürer. John, geleni görebilmek için bir kez bile yerinden ayrılmaz.|Aşağıdaki üç ölü dereye yaklaşınca Ruth bir taşı boş bir barakanın sac çatısına fırlatır. Üçü sese döner. Patikadaki gölge ağaçların arasında kaybolur. John öğlene kadar bekler. Sonunda aşağıdan taşların yuvarlandığını duyar.]]
+[[s1|Önce kırmızı bir kol görünür. “Bu sefer durdun,” der kadın. John elini uzatır. Kadın bu kez elini tutar.|Walt son basamağa oturur. Mara koşarak gelir. Bu kez el sallamak yerine adamın iki bileğinden tutup uzun uzun güler.]]
+[[s8|John merdivenin başına bir sandalye çeker. Bir sonraki nöbetçi gelene kadar orada kalır.|John ambulans şoförüyle birlikte kantar ağırlıklarını sürgüye dayar. Dışarıdaki vuruşlar şimdilik yavaşlamıştır.]]`]],
+note:"İlk gün geride kalan Mara, gece işaret aldıysa veya John onu karşılamaya çıktıysa ekibe katılır. İkisi de yapılmadıysa taş ocağında kalır. Walt kurtarıldıysa taş ocağında kalır. Kapıda sürü varken John ayrılırsa avlu kaybedilir. Son konuşma iki kartın ardından da oynar.",
+art:"İlk sahnedeki viraj bu kez yolun öbür tarafından görünür. Son karede radyonun ibresi durur ve başka bir çocuk sesi duyulur."
+}
+]
+const ending=`[[s1|[[refused|“Otobüste yerimiz var,” der John. Mara başını sallar. “Dün yolda, gece de kulede epey bekledim sizi. Bugün burada kiminle yola çıkacağıma ben karar vereceğim.” Taş ocağında kalır.|Mara, “Otobüsü ben kullanırım,” der. “Bir şartım var. Biri yolda el kaldırırsa en azından yavaşlayacağız.” John başıyla kabul eder.]]|Walt taş ocağında kalıp gözetleme işini üstlenir. Mara servis anahtarını avucunda çevirir.]]
+[[lost|Rüzgâr John’un saçını dağıtır. Eli bir an şapkasını arar.|John şapkasını dizine koyar.]]
+Ruth’un el telsizinden bir çocuk sesi gelir.
+“Şerif, annem bunun yine bant olduğunu söylüyor. Beni duyuyorsan… en son ne yedin?”
+John düşünür. Dün sabah kampı toplarken yediği şeyi hatırlar.
+“Bir elma. Un gibi olmuştu içi.”
+Uzun bir sessizlik. Sonra çocuk mikrofondan biraz uzaklaşır.
+“Anne! Bu sefer adam gerçekten orada.”`
+function state(h){
+const [a,b,c,d,e,f,g,i,j,k]=h, ben=c===0||g===0, lost=b===0&&e===0;
+let team=['John'];if(a===1)team.push('Mara');if(c===0)team.push('Ben');if(d!=null)team.push('Ruth');if(f===0)team.push('June','Kit');if(g===0&&c===1)team.push('Ben');let refused=a===0&&j===1&&k===1;if(k!=null&&a===0&&!refused)team.push('Mara')
+let ammo=6-(c===0)-(c===0&&g===0)-2*(g===0&&i!=null)
+let siren=b===1&&e!==0
+let gear=[lost?'Kasatura':'Şapka ve kasatura',lost?'Kamyonet bırakıldı':'Kamyonet'];if(d!=null)gear.push("El telsizi");if(siren)gear.push("Siren");if(f!=null)gear.push('Servis 17');if(g===0)gear.push("Uzun menzilli telsiz");if(i===0)gear.push("Bilek zedelenmiş");if(i===1)gear.push(k===0?"Avlu kaybedildi":k===1?"Kapı desteklendi":"Kapı kuşatıldı")
+return {ben,lost,refused,truck:!lost,team,ammo,gear,siren}
+}
+function resolve(t,h){
+let s=state(h),n=0
+while(t.includes('[[')&&++n<12)t=t.replace(/\[\[(\w+)\|([^\[\]|]*)\|([^\[\]|]*)\]\]/g,(_,x,l,r)=>(/^s\d+$/.test(x)?h[+x.slice(1)-1]:s[x]?0:1)===0?l:r)
+if(t.includes('[['))throw Error(t)
+return t
+}
+function delta(h){
+let t=state(h),p=state(h.slice(0,-1)),res=t.team.filter(x=>!p.team.includes(x)).map(x=>x+' ekibe katıldı')
+if(res.length)res.push('Ekip '+p.team.length+'/6 → '+t.team.length+'/6')
+if(t.ammo<p.ammo)res.push('Mermi '+p.ammo+' → '+t.ammo)
+res.push(...t.gear.filter(x=>!p.gear.includes(x)))
+if(h.length===5&&p.siren&&!t.siren)res.push('Siren kullanıldı')
+if(t.refused)res.push('Mara taş ocağında kalıyor')
+if(h.length===7&&h[2]===1&&h[6]===1)res.push('Ben kömürlükte kaldı')
+return res
+}
+function art(cv,n,h=[]){
+let C=cv.getContext('2d'),W=cv.width=360,H=cv.height=104,seed=232*n+917
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+function r(x,y,w,h,c){C.fillStyle=c;C.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))}
+function line(x,y,X,Y,c,t=1){let f=Math.max(Math.abs(x-X),Math.abs(y-Y));for(let i=0;i<=f;i++)r(x+(X-x)*i/f,y+(Y-y)*i/f,t,t,c)}
+function disk(x,y,a,c){for(let k=-a;k<=a;k++){let l=Math.floor(Math.sqrt(a*a-k*k));r(x-l,y+k,l*2+1,1,c)}}
+let dark='#101922',black='#0b121a',warm='#ffb958',lit='#fff0b2',green='#769690',red='#d64930',steel='#39515a'
+const sets=[['#55455d','#fd9156','#ac5750','#64404b','#2f303d'],['#527480','#ffcf82','#c88559','#826055','#384652'],['#687458','#eab969','#ae805a','#725048','#35343a'],['#527680','#eed18f','#8f8980','#5a6163','#35404a'],['#668d8f','#fddb96','#bc8355','#8a5c4b','#49434a'],['#708391','#f6b76d','#c67750','#845151','#4e3840'],['#885d5b','#ffac51','#b45035','#643644','#3c2637'],['#3f334c','#f27646','#a7393b','#542738','#252236'],['#111b30','#496374','#36475a','#23334b','#172334'],['#635470','#ffaf76','#ba6262','#61404d','#2f3241'],['#356076','#ffc574','#c98656','#81594d','#364149']]
+let [sky,low,a,b,c]=sets[n],night=n===8
+for(let j=0;j<20;j++){r(0,j*4,W,4,sky);C.globalAlpha=Math.min(1,j/15);r(0,j*4,W,4,low);C.globalAlpha=1}
+for(let j=0;j<70;j++){let x=rand()*360,y=rand()*50;C.globalAlpha=.25;r(x,y,rand()*38+3,rand()*2+1,low);if(night){C.globalAlpha=.7;r(x,y,1,1,lit)}}C.globalAlpha=1
+let sun=[216,119,265,235,134,237,110,109,113,180,175][n]
+disk(sun,30,night?9:16,night?'#b9e2df':lit)
+for(let j=0;j<7;j++)r(sun-24+rand()*13,35+j*3,34+rand()*10,1,low)
+function pine(x,y,k,col){r(x,y-k,2,k,col);for(let u=1;u<k*.88;u++){let f=1+Math.floor((u%9)*.45+u*.105);r(x-f,y-k+u,2*f+1,1,col)}}
+for(let d=0;d<3;d++){let p=0;for(let x=0;x<W;x++){p=p*.93+(rand()-.5)*2.5;let y=43+d*14+Math.cos(x*.034+2*d+n)*6+Math.sin(x*.057+1.3*d)*4+p;r(x,y,1,95,[a,b,c][d]);if(rand()<.25&&d)pine(x,y+3,rand()*(d+1)*4,[a,b,c][d])}}
+for(let x=0;x<360;x++)r(x,74+rand()*5,1,33,c)
+for(let i=0;i<220;i++)r(rand()*360,76+rand()*28,rand()*6,1,rand()>.6?b:dark)
+function tower(x,y,k){
+for(let j=0;j<2;j++){line(x-9+j*18,y-k,x-15+j*30,y,dark,2)}
+for(let j=0;j<k;j+=13){let f=9+Math.floor(j/10);line(x-f,y-k+j,x+f,y-k+j+13,dark);line(x+f,y-k+j,x-f,y-k+j+13,dark)}
+r(x-16,y-k,33,3,dark);r(x-10,y-k-13,22,13,dark);r(x-13,y-k-15,27,3,dark);r(x-8,y-k-10,17,6,warm);r(x-4,y-k-10,2,6,dark);r(x+3,y-k-10,2,6,dark)
+r(x+8,y-k-25,1,11,dark);r(x+8,y-k-25,2,2,red)
+}
+function road(x,col){for(let j=0;j<36;j++){let u=j*j*.12+5;r(x-u,71+j,2*u,1,col);if(j%9>3)r(x-j*.37,71+j,1+j*.1,1,low);if(j>9)r(x+u-4,71+j,2,1,b)}}
+function building(x,y,w,cl){r(x,y,w,75-y,cl);r(x-3,y-2,w+6,4,dark);r(x,y+3,3,71-y,b);for(let i=7;i<w-7;i+=12){r(x+i,y+7,8,10,dark);r(x+i,y+8,7,4,rand()>.63?warm:steel);r(x+i+3,y+7,1,8,dark)}r(x+w*.4,56,15,19,dark);r(x+w*.4+2,58,10,5,steel)}
+function horn(x,y){r(x,y,2,18,dark);for(let j=0;j<11;j++)r(x+j,y-j*.5,1,j+2,dark)}
+function man(x,y,k,m=0){
+let coat=m===1?red:m===2?'#263436':black
+r(x-k,y-k*8,2*k,2*k,coat);r(x-2*k,y-6*k,3*k,4*k,coat);r(x-2*k,y-k*3,k,3*k,dark);r(x,y-k*3,k,3*k,dark)
+if(m===1){r(x-k,y-9*k,2*k,2*k,dark);r(x-k,y-7*k,k,k,warm);line(x-k*2,y-k*6,x-k*4,y-k*8,red,k);line(x,y-k*6,x+3*k,y-k*9,red,k);r(x-2*k,y-6*k,k,3*k,'#ff8253')}
+else{line(x,y-6*k,x-4*k,y-5*k,coat,k);r(x-2*k,y-7*k,k,k,green)}
+}
+function bus(x,y){r(x+4,y-27,84,27,'#a45c2d');r(x+3,y-26,84,20,'#efa533');r(x+6,y-28,78,3,lit);r(x+86,y-17,12,15,'#ca7a29');r(x+4,y-10,81,2,dark);r(x+4,y-5,92,3,dark);for(let j=0;j<8;j++){r(x+7+j*10,y-23,9,11,dark);r(x+8+j*10,y-22,7,6,steel);r(x+9+j*10,y-22,3,5,green)}
+for(let i of [19,78]){disk(x+i,y-1,6,black);disk(x+i,y-1,3,steel)}r(x+96,y-13,3,4,lit);r(x+3,y-8,2,3,red)}
+function radio(x,y){r(x,y,80,31,black);r(x+3,y+3,74,25,steel);for(let j=0;j<10;j++)r(x+6,y+5+j*2,29,1,dark);r(x+39,y+6,33,7,warm);for(let j=0;j<10;j++)r(x+41+j*3,y+6,1,2,b);r(x+52,y+5,1,9,red);disk(x+45,y+20,5,black);disk(x+65,y+20,5,black);line(x+5,y,x-19,y-35,dark,2)}
+if([0,9,10].includes(n)){road(192,steel);tower(285,67,33);if(!n||h[0]===0&&n===9)man(229,93,3,1);if(!n){for(let i=0;i<6;i++)man(174+i*6,73+rand()*4,1,2);r(100,79,46,3,dark);r(120,77,3,18,dark)}if(n===10)radio(234,70)}
+if(n===1){building(185,48,85,c);horn(209,32);horn(218,32);radio(108,69);for(let j=0;j<8;j++)man(198+rand()*72,80,1,2)}
+if(n===2||n===6){building(147,34,110,b);r(259,47,34,28,dark);r(264,51,22,24,c);r(263,64,23,2,black);for(let j=0;j<24;j++)r(100+j*6,48,2,38,dark);r(100,51,140,2,dark);r(100,73,140,2,dark);if(n===2){man(192,89,3,2);man(172,79,2)}else bus(98,90)}
+if(n===3){building(182,49,92,c);horn(205,31);r(0,0,360,7,dark);r(0,72,360,32,dark);for(let j of [96,168,281])r(j,0,5,76,dark);radio(247,66);r(114,58,86,44,black);r(118,62,78,33,steel);for(let j of [139,174]){disk(j,78,14,black);disk(j,78,10,b);disk(j,78,4,warm);disk(j,78,2,black)}}
+if(n===4){building(90,43,38,c);for(let i=0;i<23;i++)r(109-i*.72,21+i,1+i*1.44,1,c);r(109,13,2,12,dark);r(105,16,10,2,dark);r(102,49,13,11,black);disk(108,56,4,warm);for(let j=0;j<9;j++)r(240-j*5,41+j*4,68+j*4,4,j%2?dark:b);for(let j=0;j<19;j++)man(123+rand()*120,76+rand()*17,rand()<.6?1:2,2)}
+if(n===5){building(86,36,126,c);r(129,43,71,35,black);bus(139,87);man(262,89,2);man(278,88,1)}
+if(n===7){road(188,steel);building(226,47,49,c);for(let j=0;j<2;j++){r(106+j*105,37,8,52,black);r(112+j*105,42,44,43,steel);for(let a=0;a<8;a++)r(114+j*105+a*5,43,2,41,dark)}r(110,33,109,7,dark);r(206,31,5,3,red);for(let j=0;j<6;j++)man(240+rand()*60,92+rand()*6,2,2)}
+if(n===8){tower(237,67,40);radio(119,68);for(let j=0;j<20;j++)r(rand()*340,rand()*26,1,1,lit)}
+for(let i=0;i<14;i++){let x=i<7?rand()*51:321+rand()*42;pine(x,88,25+rand()*66,dark)}
+for(let j=0;j<2;j++){let x=85+j*219;r(x,19,3,68,dark);r(x-6,23,15,2,dark);r(x-6,28,15,2,dark);for(let i=0;i<218;i++)r(85+i,24+Math.sin(i/69)*10,1,1,c)}
+for(let x=0;x<360;x++){let t=101-rand()*6+Math.sin(x*.06)*3;if(x<95||x>308)r(x,t-6,1,23,black)}
+let nohat=state(h).lost&&n>=5
+let shape=[
+'        .hhhhh..     ',
+'       .hHHHHhhh.    ',
+'       .HHHHHHHHh.   ',
+'      .HHHHHHHHHHh   ',
+'   .hhHHHHHHHHHHHH.  ',
+' ..HHHHHHHHHHHHHHHHhh',
+'   .........hhhhh..  ',
+'      .bbbbb.ddsf    ',
+'      .bbbbsbsssf    ',
+'      .bbbbbsddssf   ',
+'       .bbbbsbsf     ',
+'       .dbbbbbbb     ',
+'      .d.ddbbbbg     ',
+'     .cCccdddbb      ',
+'    .CCCCCCcc.       ',
+'  .cCccCCCCCcc.      ',
+' .cCCCCCccCCCcc.     ',
+'.cCCCCCCCCccCCCc.    ',
+'CCCCCCCCCCCcCCCCc    ',
+'CCCCCCCCCCCccCCCC.   ']
+if(nohat)shape.splice(0,7,'','','','','       .gggggg.','      .bbbbbbbg.','      .bbbbbbbbg.')
+let colors={'.':black,h:'#b37945',H:'#5d3b2f',b:'#272329',s:'#bc7146',f:'#f9b466',d:dark,g:'#777069',c:'#634439',C:'#33282b'}
+shape.forEach((row,j)=>[...row].forEach((s,i)=>{if(colors[s])r(11+i*4,25+j*4,4,4,colors[s])}))
+if(!nohat){disk(65,40,3,warm);r(64,36,2,9,lit);r(61,39,9,2,lit)}
+}
+
+let hist=[],mode=0
+const $=id=>document.getElementById(id)
+function show(){
+let result=mode===1,end=mode===2,n=hist.length-(result?1:0),k=hist.at(-1),s=stages[n],z=state(hist)
+art($('art'),n,hist)
+$('no').textContent=end?'FİNAL':'STAGE '+String(n+1).padStart(2,'0')+' / 10'
+$('team').textContent='EKİP '+z.team.length+'/6'
+$('ammo').textContent='MERMİ '+z.ammo+'/6'
+$('steps').innerHTML=Array.from({length:10},(_,i)=>'<i class="'+(i<=n?'on':'')+'"></i>').join('')
+$('place').textContent=end?'3. gün · Taş ocağı':result?'Kart '+(k+1)+' · '+s.title:s.when+' · '+s.where
+$('ttl').textContent=end?'Bir elma':result?s.cards[k][0]:s.title
+let words=resolve(end?ending:result?s.cards[k][1]:s.scene,hist)
+$('body').innerHTML=words.split('\n').map(x=>'<p>'+x+'</p>').join('')
+$('out').textContent=end?'İlk 10 sahnenin sonu':result?delta(hist).join('  ·  '):''
+$('items').innerHTML=z.team.join(', ')+'<br>'+z.gear.join(' · ')
+$('options').innerHTML=''
+function action(label,fn,i){let e=document.createElement('button');e.innerHTML=(i?'<small>KART 0'+i+'</small>':'')+label;e.onclick=fn;$('options').append(e)}
+if(end)action('Yeni hikâye başlat  ↻',restart)
+else if(result)action(n===9?'Son konuşma  →':'Devam et  →',()=>{mode=n===9?2:0;show()})
+else s.cards.forEach(([label],i)=>action(label,()=>{hist.push(i);mode=1;show()},i+1))
+$('back').disabled=!hist.length
+$('log').innerHTML=hist.length?'':'Henüz bir karar vermedin.'
+hist.forEach((v,i)=>{let e=document.createElement('button');e.textContent=(i+1)+'. '+stages[i].cards[v][0]+' ↩';e.onclick=()=>{hist.length=i;mode=0;show()};$('log').append(e)})
+window.scrollTo(0,0)
+}
+function restart(){hist=[];mode=0;show()}
+$('reset').onclick=()=>{if(!hist.length||confirm('Tüm seçimlerin silinsin mi?'))restart()}
+$('back').onclick=()=>{if(mode===1){hist.pop();mode=0}else if(hist.length)mode=1;show()}
+document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(!mode&&['1','2'].includes(e.key))$('options').children[+e.key-1].click();if(e.key==='ArrowRight'&&mode===1)$('options').children[0].click();if(e.key==='ArrowLeft')$('back').click()})
+show()
+</script></html>
