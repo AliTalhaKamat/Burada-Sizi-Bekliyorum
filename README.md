@@ -1,5 +1,7 @@
 # Burada Sizi Bekliyorum
 
+**[▶ Oyunu tarayıcıda oyna](https://alitalhakamat.github.io/Burada-Sizi-Bekliyorum/)**
+
 ![Kuzey yolunda John, kırmızı montlu bir kadın ve yaklaşan zombiler](docs/kuzey-yolu.png)
 
 > “Dur! Arkanda!”
@@ -10,9 +12,15 @@ Eski şerif John Hale şehirden kaçarken dağ yolunda bir kadın önüne çık�
 
 ## Nasıl oynanır?
 
+[Oyunu aç](https://alitalhakamat.github.io/Burada-Sizi-Bekliyorum/) ve ilk kartını seç. Telefonda veya bilgisayarda indirmeden oynayabilirsin.
+
+### Çevrimdışı oynamak için
+
 1. GitHub'da **Code → Download ZIP** seçeneğiyle projeyi indir.
 2. ZIP dosyasını bir klasöre çıkar.
 3. [index.html](index.html) dosyasını tarayıcında aç. Oyunu çalıştırmak için kurulum, sunucu veya internet bağlantısı gerekmez.
+
+### Kontroller
 
 Kartı seçtikten sonra kararının sonucunu oku. **Devam et** ile bir sonraki sahneye geç. Son kararın ardından **Son konuşma** düğmesiyle kapanışı gör.
 
